@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-
   const input = document.getElementById('searchInput');
   const results = document.getElementById('results');
   const resultCount = document.getElementById('resultCount');
@@ -8,28 +7,25 @@
   const recordCount = document.getElementById('recordCount');
   const clearButton = document.getElementById('clearButton');
   const loadError = document.getElementById('loadError');
-
   if (!input || !results || !resultCount || !resultsTitle || !recordCount || !clearButton) return;
 
   let students = [];
   let sectionByRoll = new Map();
   let databaseReady = false;
-
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  const normalizeRoll = (value) => String(value ?? '').trim().replace(/\s+/g, '').toUpperCase();
 
   function render(query = input.value) {
     const term = String(query ?? '').trim().toLocaleLowerCase('en');
     clearButton.hidden = !input.value;
-
     if (!databaseReady) {
       resultsTitle.innerHTML = 'Loading directory<span>.</span>';
       resultCount.textContent = 'PLEASE WAIT';
       results.innerHTML = '<div class="empty-state"><div class="empty-icon">⌕</div><strong>Loading student records</strong><span>Your search will appear as soon as the directory is ready.</span></div>';
       return;
     }
-
     if (!term) {
       resultCount.textContent = 'NO SEARCH YET';
       resultsTitle.innerHTML = 'Ready when you are<span>.</span>';
@@ -37,34 +33,40 @@
       return;
     }
 
-    const matches = students.filter((student) => {
-      const name = String(student.name ?? '').toLocaleLowerCase('en');
-      const roll = String(student.rollNumber ?? '').toLocaleLowerCase('en');
-      return name.includes(term) || roll.includes(term);
-    }).slice(0, 100);
+    const matches = students.filter((student) =>
+      student.name.toLocaleLowerCase('en').includes(term) ||
+      student.rollNumber.toLocaleLowerCase('en').includes(term)
+    ).slice(0, 100);
 
-    resultCount.textContent = `${matches.length}${matches.length === 100 ? '+' : ''} MATCH${matches.length === 1 ? '' : 'ES'}`;
+    resultCount.textContent = \`\${matches.length}\${matches.length === 100 ? '+' : ''} MATCH\${matches.length === 1 ? '' : 'ES'}\`;
     resultsTitle.innerHTML = matches.length ? 'Search results<span>.</span>' : 'No matches<span>.</span>';
-    results.innerHTML = matches.length
-      ? matches.map((student, index) => `<article class="result-card" style="animation-delay:${Math.min(index * 18, 180)}ms"><div class="person-name">${escapeHTML(student.name)}</div><div class="roll-number">${escapeHTML(student.rollNumber)}</div></article>`).join('')
-      : '<div class="empty-state"><div class="empty-icon">⌕</div><strong>No student found</strong><span>Try another spelling or check the roll number.</span></div>';
+    results.innerHTML = matches.length ? matches.map((student, index) => {
+      const section = sectionByRoll.get(normalizeRoll(student.rollNumber));
+      const sectionMarkup = section
+        ? \`<span class="section-tag">\${escapeHTML(section)}</span>\`
+        : '<span class="section-unavailable">Section not available</span>';
+      return \`<article class="result-card" style="animation-delay:\${Math.min(index * 18, 180)}ms">
+        <div class="result-details">
+          <div class="person-name">\${escapeHTML(student.name)}</div>
+          <div class="result-section"><span class="section-label">SECTION</span>\${sectionMarkup}</div>
+        </div>
+        <div class="roll-number">\${escapeHTML(student.rollNumber)}</div>
+      </article>\`;
+    }).join('') : '<div class="empty-state"><div class="empty-icon">⌕</div><strong>No student found</strong><span>Try another spelling or check the roll number.</span></div>';
   }
 
-  const normalizeRoll = (value) => String(value ?? '').trim().replace(/\\s+/g, '').toUpperCase();
-
   async function loadStudents() {
-    const studentsUrl = new URL('./data/students.json', document.baseURI);
-    const sectionsUrl = new URL('./data/elective-sections.json', document.baseURI);
     try {
+      const studentsUrl = new URL('./data/students.json', document.baseURI);
+      const sectionsUrl = new URL('./data/elective-sections.json', document.baseURI);
       const [studentResponse, sectionResponse] = await Promise.all([
         fetch(studentsUrl.href, { cache: 'no-store' }),
         fetch(sectionsUrl.href, { cache: 'no-store' })
       ]);
-      if (!studentResponse.ok) throw new Error(`Student data request failed (${studentResponse.status})`);
-      if (!sectionResponse.ok) throw new Error(`Section data request failed (${sectionResponse.status})`);
-      const [data, sectionData] = await Promise.all([studentResponse.json(), sectionResponse.json()]);
-      if (!Array.isArray(data)) throw new Error('Student data must be a JSON array');
-      if (!Array.isArray(sectionData)) throw new Error('Section data must be a JSON array');
+      if (!studentResponse.ok) throw new Error(\`Student data request failed (\${studentResponse.status})\`);
+      if (!sectionResponse.ok) throw new Error(\`Section data request failed (\${sectionResponse.status})\`);
+      const [studentData, sectionData] = await Promise.all([studentResponse.json(), sectionResponse.json()]);
+      if (!Array.isArray(studentData) || !Array.isArray(sectionData)) throw new Error('Student or section data has an invalid format');
 
       sectionByRoll = new Map();
       sectionData.forEach((entry) => {
@@ -72,12 +74,8 @@
           sectionByRoll.set(normalizeRoll(entry.rollNumber), String(entry.section).trim());
         }
       });
-
-      students = data.filter((student) => student && typeof student === 'object')
-        .map((student) => ({
-          name: String(student.name ?? '').trim(),
-          rollNumber: String(student.rollNumber ?? '').trim()
-        }))
+      students = studentData.filter((student) => student && typeof student === 'object')
+        .map((student) => ({ name: String(student.name ?? '').trim(), rollNumber: String(student.rollNumber ?? '').trim() }))
         .filter((student) => student.name || student.rollNumber);
 
       databaseReady = true;
@@ -98,19 +96,13 @@
   }
 
   input.addEventListener('input', () => render(input.value));
-  clearButton.addEventListener('click', () => {
-    input.value = '';
-    render('');
-    input.focus();
-  });
-
+  clearButton.addEventListener('click', () => { input.value = ''; render(''); input.focus(); });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.activeElement === input && input.value) {
       input.value = '';
       render('');
     }
   });
-
   render('');
   loadStudents();
 })();
