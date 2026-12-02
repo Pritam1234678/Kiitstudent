@@ -1,67 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
-  <meta name="description" content="Search student names by roll number, or find roll numbers by student name.">
-  <title>Student Finder — Name & Roll Search</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f6f2">
+<meta name="description" content="A student directory exclusively for fourth-year students of KIIT University. Search by student name or roll number.">
+<title>KIIT Student Finder — Fourth Year Only</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <main class="shell">
-    <nav class="topbar">
-      <a class="brand" href="./" aria-label="Student Finder home">
-        <span class="brand-mark">S<span>.</span></span>
-        <span class="brand-name">student<span>finder</span></span>
-      </a>
-      <span class="top-note"><i class="live-dot"></i> STUDENT DIRECTORY</span>
-    </nav>
-    <section class="hero">
-      <div class="eyebrow"><span class="eyebrow-line"></span> FOUR SHEETS. ONE SEARCH.</div>
-      <h1>Find the right<br><em>student record.</em></h1>
-      <p class="intro">Look up a student by name or roll number.<br class="desktop-break"> Simple, quick, and made for everyone.</p>
-      <div class="search-panel">
-        <div class="search-label-row">
-          <label for="searchInput">SEARCH DIRECTORY</label>
-          <span class="shortcut">NAME <b>↔</b> ROLL NUMBER</span>
-        </div>
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-          <input id="searchInput" type="search" placeholder="Enter a name or roll number…" autocomplete="off" spellcheck="false" autofocus>
-          <button id="clearButton" class="clear-button" type="button" aria-label="Clear search" hidden>×</button>
-          <kbd>ESC</kbd>
-        </div>
-        <div class="search-hint"><span class="hint-dot"></span> Start typing — results update instantly</div>
-      </div>
-      <div class="stats-row">
-        <div class="stat"><strong id="recordCount">—</strong><span>RECORDS</span></div>
-        <div class="stat-divider"></div>
-        <div class="stat"><strong>04</strong><span>SOURCE SHEETS</span></div>
-        <div class="stat-divider"></div>
-        <div class="stat"><strong>01</strong><span>SEARCH BOX</span></div>
-      </div>
-    </section>
-    <section class="results-section" aria-live="polite">
-      <div class="results-heading">
-        <div><span class="section-kicker">DIRECTORY</span><h2 id="resultsTitle">Ready when you are<span>.</span></h2></div>
-        <span id="resultCount" class="result-count">NO SEARCH YET</span>
-      </div>
-      <div id="results" class="results-grid">
-        <div class="empty-state"><div class="empty-icon">⌕</div><strong>Your search starts here</strong><span>Type a name or roll number above to find a match.</span></div>
-      </div>
-      <div id="loadError" class="error-state" hidden>Could not load the student database. Please refresh the page.</div>
-    </section>
-    <footer class="footer">
-      <span>STUDENT FINDER <b>·</b> BUILT FOR QUICK LOOKUPS</span>
-      <span>DATA: WELCOME CEREMONY · DAY 1–4</span>
-    </footer>
-  </main>
-  <script src="app.js"></script>
-</body>
-</html>
+<body><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><main class="shell">
+<nav class="topbar"><a class="brand" href="./" aria-label="KIIT Student Finder home"><span class="brand-mark">K<span>.</span></span><span class="brand-name">KIIT<span> student finder</span></span></a><span class="top-note"><i class="live-dot"></i> KIIT UNIVERSITY</span></nav>
+<section class="hero"><div class="eyebrow"><span class="eyebrow-line"></span> EXCLUSIVELY FOR FOURTH-YEAR STUDENTS</div>
+<h1>Find your<br><em>student record.</em></h1>
+<p class="intro">A dedicated student directory for <strong>4th-year students of KIIT University.</strong><br class="desktop-break"> Search quickly using a student name or roll number.</p>
+<div class="audience-note"><span class="audience-icon">✦</span><span><strong>Who can use this?</strong> Only 4th-year students of KIIT University.</span></div>
+<div class="search-panel"><div class="search-label-row"><label for="searchInput">SEARCH FOURTH-YEAR DIRECTORY</label><span class="shortcut">NAME <b>↔</b> ROLL NUMBER</span></div>
+<div class="search-box"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="searchInput" type="search" placeholder="Enter a name or roll number…" autocomplete="off" spellcheck="false" autofocus><button id="clearButton" class="clear-button" type="button" aria-label="Clear search" hidden>×</button><kbd>ESC</kbd></div>
+<div class="search-hint"><span class="hint-dot"></span> Start typing — results update instantly</div></div>
+<div class="stats-row"><div class="stat"><strong id="recordCount">—</strong><span>STUDENT RECORDS</span></div><div class="stat-divider"></div><div class="stat"><strong>04</strong><span>SOURCE SHEETS</span></div><div class="stat-divider"></div><div class="stat"><strong>01</strong><span>SEARCH BOX</span></div></div></section>
+<section class="results-section" aria-live="polite"><div class="results-heading"><div><span class="section-kicker">KIIT UNIVERSITY · FOURTH YEAR</span><h2 id="resultsTitle">Ready when you are<span>.</span></h2></div><span id="resultCount" class="result-count">NO SEARCH YET</span></div>
+<div id="results" class="results-grid"><div class="empty-state"><div class="empty-icon">⌕</div><strong>Your search starts here</strong><span>Type a name or roll number above to find a match.</span></div></div><div id="loadError" class="error-state" hidden>Could not load the student database. Please refresh the page.</div></section>
+<footer class="footer"><span>KIIT STUDENT FINDER <b>·</b> FOURTH YEAR ONLY</span><span>KIIT UNIVERSITY · DATA: DAY 1–4</span></footer>
+</main><script src="app.js"></script></body></html>
