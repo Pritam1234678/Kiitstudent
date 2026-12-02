@@ -12,6 +12,7 @@
   if (!input || !results || !resultCount || !resultsTitle || !recordCount || !clearButton) return;
 
   let students = [];
+  let sectionByRoll = new Map();
   let databaseReady = false;
 
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -49,13 +50,28 @@
       : '<div class="empty-state"><div class="empty-icon">⌕</div><strong>No student found</strong><span>Try another spelling or check the roll number.</span></div>';
   }
 
+  const normalizeRoll = (value) => String(value ?? '').trim().replace(/\\s+/g, '').toUpperCase();
+
   async function loadStudents() {
-    const dataUrl = new URL('./data/students.json', document.baseURI);
+    const studentsUrl = new URL('./data/students.json', document.baseURI);
+    const sectionsUrl = new URL('./data/elective-sections.json', document.baseURI);
     try {
-      const response = await fetch(dataUrl.href, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`Student data request failed (${response.status})`);
-      const data = await response.json();
+      const [studentResponse, sectionResponse] = await Promise.all([
+        fetch(studentsUrl.href, { cache: 'no-store' }),
+        fetch(sectionsUrl.href, { cache: 'no-store' })
+      ]);
+      if (!studentResponse.ok) throw new Error(`Student data request failed (${studentResponse.status})`);
+      if (!sectionResponse.ok) throw new Error(`Section data request failed (${sectionResponse.status})`);
+      const [data, sectionData] = await Promise.all([studentResponse.json(), sectionResponse.json()]);
       if (!Array.isArray(data)) throw new Error('Student data must be a JSON array');
+      if (!Array.isArray(sectionData)) throw new Error('Section data must be a JSON array');
+
+      sectionByRoll = new Map();
+      sectionData.forEach((entry) => {
+        if (entry && entry.rollNumber && entry.section) {
+          sectionByRoll.set(normalizeRoll(entry.rollNumber), String(entry.section).trim());
+        }
+      });
 
       students = data.filter((student) => student && typeof student === 'object')
         .map((student) => ({
